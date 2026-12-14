@@ -73,6 +73,9 @@ describe('Gastos fijos y carga de ventas por Excel', () => {
       ['2999-01-01', 'NOPE', 0, 'cheque', -1],
     ]);
     expect(bad.status).toBe(400);
+    const notExcel = await ctx.admin.post('/sales-import').attach('file', Buffer.from('fecha,codigo\n2026-09-10,P001'), 'ventas.xlsx');
+    expect(notExcel.status).toBe(400);
+    expect(notExcel.body.message).toContain('no es un Excel válido');
     expect(bad.body.errors).toHaveLength(1);
     expect(bad.body.errors[0]).toContain('Fila 3');
     expect(await prisma.sale.count()).toBe(0);

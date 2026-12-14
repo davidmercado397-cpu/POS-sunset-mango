@@ -222,6 +222,11 @@ export class SalesImportService {
 
   /** Lee y valida todo el archivo; si hay errores no se carga nada. */
   private async parse(tenantId: string, branch: BranchContext, buffer: Buffer): Promise<ParsedRow[]> {
+    // Un .xlsx es un ZIP: debe empezar con la firma "PK\x03\x04". El archivo se lee en memoria
+    // (nunca se descomprime a disco), así que rutas raras dentro del ZIP no pueden escribir archivos.
+    if (buffer.length < 4 || buffer.readUInt32LE(0) !== 0x04034b50) {
+      throw new BadRequestException('El archivo no es un Excel válido (.xlsx). Usa la plantilla');
+    }
     const wb = new ExcelJS.Workbook();
     try {
       await wb.xlsx.load(buffer as unknown as ArrayBuffer);
